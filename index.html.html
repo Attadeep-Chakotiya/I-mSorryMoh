@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Please Accept My Apology</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        h1 {
+            color: #e74c3c;
+            margin-bottom: 30px;
+            font-size: 2.8rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            word-wrap: break-word;
+        }
+        
+        .gif-container {
+            width: 100%;
+            height: 300px;
+            overflow: hidden;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .gif-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .apology-text {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 40px;
+            border-left: 6px solid #e74c3c;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            overflow-wrap: break-word;
+        }
+        
+        .apology-text p {
+            font-size: 1.8rem;
+            color: #333;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+        
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            position: relative;
+            min-height: 120px;
+            touch-action: none;
+        }
+        
+        .btn {
+            padding: 18px 45px;
+            font-size: 1.8rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 10;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            min-width: 140px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-yes {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-yes:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-no {
+            background-color: #e74c3c;
+            color: white;
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        /* When the no button starts moving, it becomes absolute */
+        .btn-no.moving {
+            position: absolute;
+        }
+        
+        .btn-no:hover {
+            background-color: #c0392b;
+        }
+        
+        /* Mobile-specific button styles */
+        .btn-touch-active:active {
+            transform: scale(0.95) !important;
+        }
+        
+        .crying-emoji {
+            font-size: 2.5rem;
+            margin: 0 5px;
+            display: inline-block;
+            animation: wobble 2s infinite;
+        }
+        
+        @keyframes wobble {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-5px) rotate(-2deg); }
+            75% { transform: translateY(-5px) rotate(2deg); }
+        }
+        
+        .footer-note {
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-style: italic;
+            font-size: 1.1rem;
+        }
+        
+        .hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 24px;
+            color: #e74c3c;
+            opacity: 0;
+            animation: float 6s linear infinite;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Success page styles */
+        .success-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .chocolate-emoji {
+            font-size: 15rem;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .caption {
+            font-size: 2.5rem;
+            color: #8B4513;
+            max-width: 800px;
+            line-height: 1.4;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+            word-wrap: break-word;
+        }
+        
+        .back-btn {
+            background-color: #3498db;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+            min-width: 200px;
+        }
+        
+        .back-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-3px);
+        }
+        
+        /* Mobile-specific tap feedback */
+        .mobile-tap-feedback {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: rgba(231, 76, 60, 0.2);
+            pointer-events: none;
+            z-index: 100;
+            animation: tap-feedback 0.4s ease-out forwards;
+        }
+        
+        @keyframes tap-feedback {
+            0% { transform: scale(0); opacity: 0.8; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+        
+        /* Responsive design - Tablet */
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+                margin-bottom: 20px;
+            }
+            
+            .apology-text p {
+                font-size: 1.5rem;
+            }
+            
+            .gif-container {
+                height: 250px;
+                margin-bottom: 20px;
+            }
+            
+            .btn {
+                padding: 15px 35px;
+                font-size: 1.6rem;
+                min-width: 120px;
+            }
+            
+            .buttons-container {
+                gap: 20px;
+                min-height: 140px;
+            }
+            
+            .chocolate-emoji {
+                font-size: 10rem;
+                margin-bottom: 20px;
+            }
+            
+            .caption {
+                font-size: 1.8rem;
+                padding: 20px;
+                margin: 0 10px 30px 10px;
+            }
+            
+            .back-btn {
+                padding: 15px 30px;
+                font-size: 1.4rem;
+                min-width: 180px;
+            }
+        }
+        
+        /* Responsive design - Mobile */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px 15px;
+                border-radius: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+                margin-bottom: 15px;
+            }
+            
+            .apology-text {
+                padding: 20px;
+                margin-bottom: 30px;
+            }
+            
+            .apology-text p {
+                font-size: 1.3rem;
+            }
+            
+            .gif-container {
+                height: 200px;
+                margin-bottom: 15px;
+            }
+            
+            .btn {
+                padding: 12px 30px;
+                font-size: 1.4rem;
+                min-width: 100px;
+            }
+            
+            .buttons-container {
+                flex-direction: column;
+                align-items: center;
+                min-height: 180px;
+                gap: 15px;
+            }
+            
+            /* Make sure the NO button can still move on mobile */
+            .btn-no.moving {
+                position: absolute;
+            }
+            
+            .chocolate-emoji {
+                font-size: 8rem;
+                margin-bottom: 15px;
+            }
+            
+            .caption {
+                font-size: 1.5rem;
+                padding: 15px;
+                margin: 0 5px 20px 5px;
+                line-height: 1.3;
+            }
+            
+            .back-btn {
+                padding: 12px 25px;
+                font-size: 1.3rem;
+                min-width: 160px;
+            }
+            
+            .footer-note {
+                font-size: 1rem;
+                margin-top: 15px;
+            }
+        }
+        
+        /* Extra small devices */
+        @media (max-width: 320px) {
+            h1 {
+                font-size: 1.6rem;
+            }
+            
+            .apology-text p {
+                font-size: 1.2rem;
+            }
+            
+            .btn {
+                padding: 10px 25px;
+                font-size: 1.2rem;
+                min-width: 90px;
+            }
+            
+            .chocolate-emoji {
+                font-size: 6rem;
+            }
+            
+            .caption {
+                font-size: 1.3rem;
+                padding: 12px;
+            }
+        }
+        
+        /* Landscape orientation for mobile */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .container {
+                padding: 15px;
+                max-width: 90%;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+                margin-bottom: 15px;
+            }
+            
+            .gif-container {
+                height: 150px;
+                margin-bottom: 15px;
+            }
+            
+            .apology-text {
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+            
+            .apology-text p {
+                font-size: 1.3rem;
+            }
+            
+            .buttons-container {
+                min-height: 100px;
+                gap: 20px;
+            }
+            
+            .btn {
+                padding: 12px 25px;
+                font-size: 1.3rem;
+            }
+        }
+        
+        /* Hover zone around the no button to make it more responsive */
+        .hover-zone {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Main apology page -->
+    <div class="container" id="apologyPage">
+        <h1>I Need Your Forgiveness</h1>
+        
+        <div class="gif-container">
+            <img src="https://media.tenor.com/B7_UsIQkVRUAAAAM/huhuhu-habietcode.gif" alt="Crying GIF">
+        </div>
+        
+        <div class="apology-text">
+            <p>I'm SORRYYYYYYYYYYY!! Will you please accept my apology, please 
+                <span class="crying-emoji">😭</span>
+                <span class="crying-emoji">😢</span>
+            </p>
+        </div>
+        
+        <div class="buttons-container">
+            <button class="btn btn-yes" id="yesBtn">YES</button>
+            <button class="btn btn-no" id="noBtn">NO</button>
+            <div class="hover-zone" id="hoverZone"></div>
+        </div>
+        
+        <div class="footer-note">
+            Please don't make me cry more... I really mean it!
+        </div>
+        
+        <!-- Floating hearts -->
+        <div class="hearts" id="heartsContainer"></div>
+    </div>
+    
+    <!-- Success page (hidden by default) -->
+    <div class="success-container" id="successPage">
+        <div class="chocolate-emoji">🍫</div>
+        <div class="caption">
+            Real life mai toh de nhi sakta (waise bhi dentist ne mana kara h) toh online hi rakhlo, hehe...
+        </div>
+        <button class="back-btn" id="backBtn">Go Back to Apology</button>
+    </div>
+
+    <script>
+        // Get DOM elements
+        const apologyPage = document.getElementById('apologyPage');
+        const successPage = document.getElementById('successPage');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const backBtn = document.getElementById('backBtn');
+        const heartsContainer = document.getElementById('heartsContainer');
+        const buttonsContainer = document.querySelector('.buttons-container');
+        
+        // Track if the no button has started moving
+        let hasStartedMoving = false;
+        let isTouchDevice = false;
+        let touchMoveTimeout = null;
+        
+        // Detect touch device
+        function detectTouchDevice() {
+            return 'ontouchstart' in window || navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints > 0;
+        }
+        
+        // Initialize touch detection
+        isTouchDevice = detectTouchDevice();
+        
+        // Create floating hearts
+        function createHearts() {
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                heartsContainer.appendChild(heart);
+            }
+        }
+        
+        // Store the initial position of the yes button
+        let yesBtnInitialPosition = null;
+        
+        function storeYesButtonPosition() {
+            const rect = yesBtn.getBoundingClientRect();
+            const containerRect = buttonsContainer.getBoundingClientRect();
+            
+            yesBtnInitialPosition = {
+                left: rect.left - containerRect.left,
+                top: rect.top - containerRect.top
+            };
+        }
+        
+        // Move the YES button to keep it in its original position
+        function keepYesButtonPosition() {
+            if (yesBtnInitialPosition) {
+                yesBtn.style.position = 'absolute';
+                yesBtn.style.left = yesBtnInitialPosition.left + 'px';
+                yesBtn.style.top = yesBtnInitialPosition.top + 'px';
+            }
+        }
+        
+        // Move the NO button to a random position
+        function moveNoButton() {
+            // If this is the first time moving, store the yes button position
+            if (!hasStartedMoving) {
+                storeYesButtonPosition();
+                keepYesButtonPosition();
+                noBtn.classList.add('moving');
+                hasStartedMoving = true;
+            }
+            
+            const containerRect = buttonsContainer.getBoundingClientRect();
+            const buttonRect = noBtn.getBoundingClientRect();
+            
+            // Calculate random position within the container
+            const maxX = containerRect.width - buttonRect.width - 20;
+            const maxY = containerRect.height - buttonRect.height - 20;
+            
+            // Generate random position
+            const newX = Math.random() * maxX;
+            const newY = Math.random() * maxY;
+            
+            // Apply new position
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = newY + 'px';
+        }
+        
+        // Show tap feedback for mobile devices
+        function showTapFeedback(x, y) {
+            if (!isTouchDevice) return;
+            
+            const feedback = document.createElement('div');
+            feedback.classList.add('mobile-tap-feedback');
+            feedback.style.left = (x - 30) + 'px';
+            feedback.style.top = (y - 30) + 'px';
+            document.body.appendChild(feedback);
+            
+            // Remove feedback element after animation
+            setTimeout(() => {
+                feedback.remove();
+            }, 400);
+        }
+        
+        // Check if touch is near the NO button
+        function isTouchNearButton(touchX, touchY) {
+            const buttonRect = noBtn.getBoundingClientRect();
+            
+            // Calculate button center
+            const buttonCenterX = buttonRect.left + buttonRect.width / 2;
+            const buttonCenterY = buttonRect.top + buttonRect.height / 2;
+            
+            // Calculate distance between touch and button center
+            const distance = Math.sqrt(
+                Math.pow(touchX - buttonCenterX, 2) + 
+                Math.pow(touchY - buttonCenterY, 2)
+            );
+            
+            // Return true if touch is within 120px of the button (larger for touch)
+            return distance < 120;
+        }
+        
+        // Set up event listeners
+        yesBtn.addEventListener('click', function() {
+            apologyPage.style.display = 'none';
+            successPage.style.display = 'flex';
+            
+            // Add confetti effect on success
+            createConfetti();
+        });
+        
+        // Add touch feedback for mobile
+        yesBtn.addEventListener('touchstart', function() {
+            this.classList.add('btn-touch-active');
+        });
+        
+        yesBtn.addEventListener('touchend', function() {
+            this.classList.remove('btn-touch-active');
+        });
+        
+        noBtn.addEventListener('touchstart', function() {
+            this.classList.add('btn-touch-active');
+        });
+        
+        noBtn.addEventListener('touchend', function() {
+            this.classList.remove('btn-touch-active');
+        });
+        
+        backBtn.addEventListener('touchstart', function() {
+            this.classList.add('btn-touch-active');
+        });
+        
+        backBtn.addEventListener('touchend', function() {
+            this.classList.remove('btn-touch-active');
+        });
+        
+        // Track mouse movement in the buttons container
+        buttonsContainer.addEventListener('mousemove', function(e) {
+            // Check if cursor is near the NO button
+            if (isTouchNearButton(e.clientX, e.clientY)) {
+                moveNoButton();
+            }
+        });
+        
+        // Track touch movement in the buttons container
+        buttonsContainer.addEventListener('touchmove', function(e) {
+            e.preventDefault();
+            
+            // Use requestAnimationFrame to throttle the touchmove events
+            if (touchMoveTimeout) return;
+            
+            touchMoveTimeout = setTimeout(() => {
+                if (e.touches.length > 0) {
+                    const touch = e.touches[0];
+                    if (isTouchNearButton(touch.clientX, touch.clientY)) {
+                        moveNoButton();
+                        showTapFeedback(touch.clientX, touch.clientY);
+                    }
+                }
+                touchMoveTimeout = null;
+            }, 50); // Throttle to 50ms
+        }, { passive: false });
+        
+        // Also move when trying to click/touch the NO button
+        noBtn.addEventListener('mousedown', function(e) {
+            e.preventDefault();
+            moveNoButton();
+        });
+        
+        // Touch events for mobile devices
+        noBtn.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            moveNoButton();
+            if (e.touches.length > 0) {
+                const touch = e.touches[0];
+                showTapFeedback(touch.clientX, touch.clientY);
+            }
+        });
+        
+        // Back button to return to apology page
+        backBtn.addEventListener('click', function() {
+            successPage.style.display = 'none';
+            apologyPage.style.display = 'block';
+            
+            // Reset the no button to its initial state
+            noBtn.classList.remove('moving');
+            noBtn.style.left = '';
+            noBtn.style.top = '';
+            hasStartedMoving = false;
+        });
+        
+        // Create initial floating hearts
+        createHearts();
+        
+        // Prevent context menu on long press for mobile
+        document.addEventListener('contextmenu', function(e) {
+            if (isTouchDevice) {
+                e.preventDefault();
+            }
+        });
+        
+        // Add some confetti effect for the success page
+        function createConfetti() {
+            const colors = ['#e74c3c', '#2ecc71', '#3498db', '#f1c40f', '#9b59b6', '#1abc9c'];
+            const confettiContainer = document.createElement('div');
+            confettiContainer.style.position = 'fixed';
+            confettiContainer.style.top = '0';
+            confettiContainer.style.left = '0';
+            confettiContainer.style.width = '100%';
+            confettiContainer.style.height = '100%';
+            confettiContainer.style.pointerEvents = 'none';
+            confettiContainer.style.zIndex = '1000';
+            document.body.appendChild(confettiContainer);
+            
+            // Create confetti pieces
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'absolute';
+                confetti.style.width = '15px';
+                confetti.style.height = '15px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-20px';
+                confetti.style.opacity = '0.8';
+                
+                // Animation
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                ], {
+                    duration: 2000 + Math.random() * 2000,
+                    easing: 'cubic-bezier(0.215, 0.610, 0.355, 1)'
+                });
+                
+                confettiContainer.appendChild(confetti);
+                
+                // Remove confetti after animation
+                animation.onfinish = () => {
+                    confetti.remove();
+                };
+            }
+            
+            // Remove confetti container after animation completes
+            setTimeout(() => {
+                confettiContainer.remove();
+            }, 4000);
+        }
+        
+        // Handle orientation change
+        window.addEventListener('orientationchange', function() {
+            // Small delay to allow orientation to complete
+            setTimeout(() => {
+                if (hasStartedMoving && yesBtnInitialPosition) {
+                    // Re-store the yes button position on orientation change
+                    storeYesButtonPosition();
+                    keepYesButtonPosition();
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
